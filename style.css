@@ -1,0 +1,776 @@
+/* =========================================================
+   Saját betűtípus (a feladathoz mellékelt .ttf)
+   Ha használni szeretnéd: másold a .ttf fájlt ebbe a mappába
+   "betutipus.ttf" néven, és vedd ki a kommentből az alábbi blokkot.
+   Ha nincs meg a fájl, a lábléc a böngésző cursive betűjével jelenik meg.
+   ========================================================= */
+/*
+@font-face {
+  font-family: "MikulasBetu";
+  src: url("betutipus.ttf") format("truetype");
+}
+*/
+
+/* ===== Alapbeállítások ===== */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* a hidden attribútum mindig rejtsen el (a display: flex se írja felül) */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  height: 100vh;
+  height: 100dvh; /* mobilon a címsor nélküli valódi magasság (ha a böngésző ismeri) */
+  overflow: hidden;
+  background: linear-gradient(to bottom, #090d16 0%, #162447 55%, #1f4068 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 17vh 1rem 0; /* felül hely a szánnak, alul a fa tölti ki a teret */
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #fff;
+  text-align: center;
+}
+
+/* ===== Névpanel ===== */
+.panel {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-radius: 10px;
+}
+
+.panel input {
+  width: 150px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.panel input:focus {
+  box-shadow: 0 0 0 2px #ff4d4d;
+}
+
+.panel button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #ff4d4d;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.panel button:hover {
+  background: #ff2e2e;
+}
+
+.panel button:active {
+  transform: scale(0.95);
+}
+
+/* ===== Táj és háttérelemek ===== */
+.moon,
+.trees,
+.ground {
+  pointer-events: none; /* ne zavarják a kattintást */
+}
+
+.moon {
+  position: fixed;
+  top: 10%;
+  right: 15%;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: #fdfd96;
+  box-shadow: 0 0 30px 8px rgba(253, 253, 150, 0.45),
+              0 0 80px 25px rgba(253, 253, 150, 0.15);
+}
+
+.ground {
+  position: fixed;
+  bottom: 0;
+  left: -20%;
+  width: 140%;
+  height: 12vh;
+  background: #fff;
+  border-radius: 50% 50% 0 0;
+  box-shadow: 0 -4px 25px rgba(255, 255, 255, 0.25);
+  z-index: 2;
+}
+
+.trees {
+  position: fixed;
+  left: 0;
+  bottom: 11vh;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  font-size: 3rem;
+  line-height: 1;
+  z-index: 1; /* a hódomb (z-index: 2) mögött */
+}
+
+/* ===== Mikulás-szán ===== */
+.santa {
+  position: fixed;
+  top: 9%;
+  left: 0;
+  z-index: 5;
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  animation: fly 13s linear infinite;
+}
+
+.santa .sleigh {
+  display: inline-block;
+  animation: floatSleigh 2.6s ease-in-out infinite;
+}
+
+/* ===== Központi blokk ===== */
+.greeting {
+  position: relative;
+  z-index: 3;
+  max-width: 100%;
+  animation: float 4s ease-in-out infinite;
+}
+
+.greeting h1 {
+  font-size: 3.2rem;
+  color: #ff4d4d;
+  text-shadow: 2px 2px 2px rgba(255, 255, 255, 0.55),
+               0 0 18px rgba(255, 77, 77, 0.85);
+  margin-bottom: 0.4rem;
+  overflow-wrap: anywhere; /* hosszú név se lógjon ki */
+}
+
+.greeting p {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.countdown {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.box {
+  min-width: 72px;
+  padding: 10px 8px 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+}
+
+.box span {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: bold;
+  line-height: 1.1;
+  color: #fdfd96;
+  font-variant-numeric: tabular-nums; /* ne ugráljanak a számjegyek */
+}
+
+.box small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.greeting .arrived {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #fdfd96;
+  text-shadow: 0 0 12px rgba(253, 253, 150, 0.6);
+}
+
+/* ===== Lábléc ===== */
+footer {
+  position: relative;
+  z-index: 3;
+  margin-top: 1.2rem;
+  font-family: "MikulasBetu", cursive;
+  font-style: italic;
+  font-size: 1.1rem;
+}
+
+footer .big {
+  font-size: 2rem;
+  vertical-align: baseline;
+  font-style: normal;
+}
+
+/* ===== JS által létrehozott elemek ===== */
+.snow {
+  position: fixed;
+  top: -30px;
+  z-index: 4;
+  color: #fff;
+  pointer-events: none;
+  user-select: none;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.gift {
+  position: fixed;
+  z-index: 6;
+  font-size: 2rem;
+  pointer-events: none;
+  user-select: none;
+  animation: drop 2.2s ease-in forwards;
+}
+
+/* ===== Animációk ===== */
+
+/* üdvözlő blokk lebegése */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+/* szán átrepülése jobbról balra */
+@keyframes fly {
+  from { transform: translateX(100vw); }
+  to   { transform: translateX(-100%); }
+}
+
+/* szán hullámzása és dőlése */
+@keyframes floatSleigh {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50%      { transform: translateY(-22px) rotate(4deg); }
+}
+
+/* hópelyhek hullása */
+@keyframes fall {
+  from { transform: translateY(0) rotate(0deg); }
+  to   { transform: translateY(105vh) rotate(360deg); }
+}
+
+/* ajándékok kiesése a szánból (--dx és --rot értékét a JS adja) */
+@keyframes drop {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(-50% + var(--dx, 0px)), 45vh) rotate(var(--rot, 360deg));
+    opacity: 0;
+  }
+}
+
+/* =========================================================
+   Hulló csillag (a JS hozza létre és indítja)
+   Felépítés:  .shooting-star  >  .star-tail (csóva) + .star-head (fej)
+   ========================================================= */
+.shooting-star {
+  --len: 220px;                        /* a csóva hossza (JS állítja) */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--len);
+  height: 6px;
+  /* a fej (jobb vég közepe) kerüljön a (0,0) pontra, innen toljuk el */
+  margin-left: calc(var(--len) * -1);
+  margin-top: -3px;
+  transform-origin: 100% 50%;          /* a fej körül forgatunk */
+  z-index: 2;                          /* az ég előtt, a szöveg mögött */
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(170, 205, 255, 0.95));
+  animation: shoot var(--dur, 2.4s) cubic-bezier(0.45, 0.05, 0.75, 0.6) forwards;
+}
+
+/* elvékonyodó, színátmenetes csóva */
+.star-tail {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right,
+              rgba(255, 255, 255, 0) 0%,
+              rgba(140, 180, 255, 0.35) 45%,
+              rgba(255, 250, 210, 0.95) 100%);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  transform-origin: 100% 50%;
+  animation: tail var(--dur, 2.4s) ease-out forwards;
+}
+
+/* ragyogó fej */
+.star-head {
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #fffbe0 45%, rgba(253, 253, 150, 0) 75%);
+  box-shadow: 0 0 8px 3px rgba(255, 255, 255, 0.9),
+              0 0 22px 8px rgba(253, 253, 150, 0.55),
+              0 0 45px 16px rgba(120, 170, 255, 0.3);
+  animation: sparkle 0.9s linear infinite;
+}
+
+/* négyágú csillogás a fej körül (két egymásra merőleges fénycsík) */
+.star-head::before,
+.star-head::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 2px;
+  margin: -1px 0 0 -22px;
+  border-radius: 2px;
+  background: linear-gradient(to right, transparent, #fff, transparent);
+}
+
+.star-head::after {
+  transform: rotate(90deg);
+}
+
+/* csillagpor a csóva mögött */
+.star-dust {
+  position: fixed;
+  width: var(--size, 3px);
+  height: var(--size, 3px);
+  border-radius: 50%;
+  background: #fffbe0;
+  box-shadow: 0 0 8px 2px rgba(253, 253, 150, 0.85);
+  z-index: 2;
+  pointer-events: none;
+  animation: dust 1.2s ease-out forwards;
+}
+
+/* becsapódáskor felvillanó fény */
+.star-flash {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #fffbe0 25%, rgba(253, 253, 150, 0.75) 45%, rgba(253, 253, 150, 0) 70%);
+  z-index: 2;
+  pointer-events: none;
+  animation: flash 1s ease-out forwards;
+}
+
+/* szétszóródó szikrák */
+.star-spark {
+  position: fixed;
+  z-index: 2;
+  line-height: 1;
+  color: #fff6b0;
+  text-shadow: 0 0 6px #ffe66d, 0 0 14px rgba(255, 230, 109, 0.8);
+  pointer-events: none;
+  user-select: none;
+  animation: burst 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+/* --- a csillag animációi --- */
+
+/* repülés: a JS adja meg a kezdő- és végpontot, valamint a dőlésszöget */
+@keyframes shoot {
+  0% {
+    transform: translate(var(--x0), var(--y0)) rotate(var(--angle));
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--angle));
+    opacity: 1;
+  }
+}
+
+/* a csóva kinő, majd becsapódáskor visszahúzódik a fejbe */
+@keyframes tail {
+  0%   { transform: scaleX(0.1); }
+  35%  { transform: scaleX(1); }
+  85%  { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(0.15); opacity: 0; }
+}
+
+/* a fej csillogása (a fénykereszt forog és pulzál) */
+@keyframes sparkle {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(45deg) scale(1.3); }
+  100% { transform: rotate(90deg) scale(1); }
+}
+
+@keyframes dust {
+  from { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  to   { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
+}
+
+@keyframes flash {
+  0%   { transform: scale(0.3); opacity: 1; }
+  30%  { transform: scale(3); opacity: 1; }
+  100% { transform: scale(7); opacity: 0; }
+}
+
+@keyframes burst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(0.8) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+/* =========================================================
+   Interaktív karácsonyfa
+   A fát a JS rajzolja meg SVG-ben, itt csak a kinézet és a mozgás van.
+   ========================================================= */
+.tree-wrap {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 0;        /* kitölti a lábléc és a hódomb közti teret */
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  margin-top: 0.4rem;
+  padding-bottom: 9vh; /* a fa töve a hódombon álljon */
+  pointer-events: none;
+}
+
+.xmas-tree {
+  height: 100%;
+  max-width: 92vw;
+  overflow: visible;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* meleg fényudvar a fa mögött */
+.tree-glow {
+  animation: glowBreath 5s ease-in-out infinite;
+}
+
+/* a lomb + csillag + díszek: ez rázkódik kattintáskor (a törzs aljánál forog) */
+.tree-body {
+  transform-box: view-box;
+  transform-origin: 150px 405px;
+}
+
+.tree-body.shake {
+  animation: treeShake 0.9s ease-in-out;
+}
+
+/* --- csillag --- */
+.star-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: haloPulse 2.4s ease-in-out infinite;
+}
+
+.star-rays {
+  transform-box: view-box;
+  transform-origin: 150px 32px;
+  animation: raysSpin 16s linear infinite;
+}
+
+.star-body {
+  filter: drop-shadow(0 0 4px rgba(255, 211, 77, 0.9));
+}
+
+/* --- fényfüzér --- */
+.garland {
+  fill: none;
+  stroke: rgba(255, 214, 120, 0.55);
+  stroke-width: 1.2;
+}
+
+.bulb {
+  animation: bulbBlink var(--dur, 1.6s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.bulb .halo {
+  fill: var(--c, #ffe39a);
+  opacity: 0.45;
+  transition: fill 0.8s;
+}
+
+.bulb .core {
+  fill: var(--c, #ffe39a);
+  transition: fill 0.8s;
+}
+
+.bulb .spark {
+  fill: #fff;
+  opacity: 0.9;
+}
+
+/* --- gömbdíszek: lengenek, ragyognak, csillannak --- */
+.bauble {
+  transform-box: view-box;
+  transform-origin: var(--ox) var(--oy); /* az akasztási pont körül leng */
+  animation: swing 3.4s ease-in-out var(--d, 0s) infinite;
+}
+
+.bauble-string {
+  stroke: #e9c46a;
+  stroke-width: 0.7;
+}
+
+.bauble-glow {
+  animation: baubleGlow 2.6s ease-in-out var(--d, 0s) infinite;
+}
+
+.bauble-shine {
+  animation: baubleShine 2.6s ease-in-out var(--d, 0s) infinite;
+}
+
+/* --- hó a fán (a --snow értékét 0 és 1 között a JS állítja) --- */
+.snow-cap {
+  fill: url(#snowGrad);
+  transform: scaleY(var(--snow, 0));
+  transform-box: fill-box;
+  transform-origin: 50% 0;               /* lefelé hízik */
+  transition: transform 0.4s linear;
+}
+
+.snow-lid {
+  transform-origin: 50% 100%;            /* az ajándékokon felfelé hízik */
+}
+
+.snow-clump {
+  fill: #fff;
+  opacity: 0;
+  transform: scale(0.2);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.9s, transform 0.9s;
+}
+
+.snow-clump.on {
+  opacity: 0.95;
+  transform: scale(1);
+}
+
+/* a lerázott hó darabkái */
+.tree-snow {
+  position: fixed;
+  z-index: 4;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #e3ecf8);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+  animation: snowDrop 1s cubic-bezier(0.55, 0, 1, 0.45) both;
+}
+
+/* --- a fa animációi --- */
+@keyframes glowBreath {
+  0%, 100% { opacity: 0.75; }
+  50%      { opacity: 1; }
+}
+
+@keyframes treeShake {
+  0%, 100% { transform: rotate(0deg); }
+  15%      { transform: rotate(-2.5deg); }
+  30%      { transform: rotate(2.2deg); }
+  45%      { transform: rotate(-1.6deg); }
+  60%      { transform: rotate(1.1deg); }
+  75%      { transform: rotate(-0.6deg); }
+}
+
+@keyframes haloPulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.7; }
+  50%      { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes raysSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bulbBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.2; }
+}
+
+@keyframes swing {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(4deg); }
+}
+
+@keyframes baubleGlow {
+  0%, 100% { opacity: 0.15; }
+  50%      { opacity: 0.8; }
+}
+
+@keyframes baubleShine {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+
+@keyframes snowDrop {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--fall))) scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* ===== Reszponzív nézet ===== */
+@media (max-width: 600px) {
+  .panel input {
+    width: 130px;
+    font-size: 16px; /* iOS ne nagyítson rá fókuszkor */
+  }
+
+  .moon {
+    width: 70px;
+    height: 70px;
+    top: 9%;
+  }
+
+  .greeting h1 {
+    font-size: 2.4rem;
+  }
+
+  .santa {
+    top: 10%;
+  }
+
+  /* a középső kis fenyők a nagy fa mögé kerülnének */
+  .trees span:nth-child(2),
+  .trees span:nth-child(3) {
+    visibility: hidden;
+  }
+
+  .greeting p {
+    font-size: 1rem;
+  }
+
+  .box {
+    min-width: 64px;
+  }
+
+  .box span {
+    font-size: 1.6rem;
+  }
+
+  .trees {
+    font-size: 2.6rem;
+  }
+
+  footer {
+    font-size: 1rem;
+  }
+}
+
+/* alacsonyabb laptopkijelző: tömörebb fejléc, hogy a fa nagy maradhasson */
+@media (max-height: 760px) {
+  body {
+    padding-top: 15vh;
+  }
+
+  .santa {
+    top: 5%;
+    font-size: 2.6rem;
+  }
+
+  .greeting h1 {
+    font-size: 2.6rem;
+  }
+
+  .greeting p {
+    margin-bottom: 0.6rem;
+  }
+
+  footer {
+    margin-top: 0.6rem;
+  }
+}
+
+/* fektetett telefon / alacsony ablak */
+@media (max-height: 520px) {
+  .moon {
+    width: 55px;
+    height: 55px;
+    top: 6%;
+  }
+
+  .santa {
+    top: 12%;
+    font-size: 2rem;
+  }
+
+  .greeting h1 {
+    font-size: 2.2rem;
+  }
+
+  .greeting p {
+    margin-bottom: 0.5rem;
+  }
+
+  .box {
+    padding: 6px 8px;
+  }
+
+  .box span {
+    font-size: 1.4rem;
+  }
+
+  body {
+    padding-top: 18vh;
+  }
+
+  .ground {
+    height: 10vh;
+  }
+
+  .trees {
+    bottom: 9vh;
+    font-size: 2rem;
+  }
+
+  .tree-wrap {
+    padding-bottom: 7vh;
+  }
+
+  footer {
+    margin-top: 0.6rem;
+  }
+}
