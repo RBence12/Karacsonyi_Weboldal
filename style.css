@@ -652,6 +652,577 @@ footer .big {
   }
 }
 
+/* =========================================================
+   Adventi naptár (jobb felső sarok)
+   Az ablakokat a JS készíti el, itt csak a kinézet és a nyílás van.
+   ========================================================= */
+.advent {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 9;
+}
+
+.advent-card {
+  --door: clamp(30px, 4.6vh, 40px);   /* egy ablak mérete */
+  --cols: 4;                          /* oszlopok száma */
+  position: relative;
+  padding: 16px 12px 12px;
+  border: 2px solid #e9c46a;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.14), transparent 45%),
+    linear-gradient(160deg, #d0142f 0%, #a10d24 55%, #7a0a1b 100%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45),
+              inset 0 0 0 4px rgba(255, 255, 255, 0.05),
+              0 0 24px rgba(208, 20, 47, 0.35);
+}
+
+/* masni a naptár tetején */
+.advent-card::before {
+  content: "🎀";
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.7rem;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+.advent-title {
+  margin-bottom: 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+  font-style: italic;
+  color: #ffd76a;
+  text-align: center;
+  text-shadow: 0 1px 0 #5c0814, 0 0 8px rgba(255, 215, 106, 0.45);
+}
+
+.advent-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--door));
+  grid-auto-rows: var(--door);
+  gap: 6px;
+}
+
+/* egy ablak: alatta a meglepetés, fölötte a kinyíló ajtószárny */
+.door {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  perspective: 320px;
+}
+
+.door-inside {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: radial-gradient(circle at 50% 40%, #fff8e1, #f1cf8c);
+  box-shadow: inset 0 0 6px rgba(120, 60, 0, 0.45);
+  font-size: calc(var(--door) * 0.52);
+}
+
+.door-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;       /* a bal oldalán van a zsanér */
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.leaf-front,
+.leaf-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.leaf-front {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(255, 215, 106, 0.6);
+  background: linear-gradient(145deg, #e0263f, #a50f25);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: calc(var(--door) * 0.42);
+  font-weight: bold;
+  color: #ffd76a;
+  text-shadow: 0 1px 0 #5c0814;
+}
+
+.door:nth-child(3n) .leaf-front {
+  background: linear-gradient(145deg, #c41a3a, #8c0c22);
+}
+
+.door:nth-child(4n + 2) .leaf-front {
+  background: linear-gradient(145deg, #ea3a43, #b3172b);
+}
+
+/* az ajtószárny hátulja (kinyitva ez látszik) */
+.leaf-back {
+  transform: rotateY(180deg);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(145deg, #f3c5c5, #d98a92);
+}
+
+.door:not(.open):hover .door-leaf {
+  transform: rotateY(-14deg);          /* résnyire kinyílik, ha fölé visszük az egeret */
+}
+
+.door.open {
+  z-index: 2;
+}
+
+.door.open .door-leaf {
+  transform: rotateY(-115deg);
+}
+
+.door:focus-visible {
+  outline: 2px solid #ffd76a;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* a mai nap ablaka aranyosan világít (decemberben) */
+.door.today .leaf-front {
+  animation: todayGlow 1.4s ease-in-out infinite alternate;
+}
+
+.advent-msg {
+  width: calc(var(--cols) * var(--door) + (var(--cols) - 1) * 6px);
+  min-height: 4em;
+  margin-top: 10px;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: #fff4d6;
+  text-align: center;
+}
+
+.advent-msg strong {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  color: #ffd76a;
+}
+
+.advent-msg.pop {
+  animation: popIn 0.35s ease-out;
+}
+
+/* a kis képernyős gomb alapból rejtve (lásd lent) */
+.advent-toggle {
+  display: none;
+}
+
+/* =========================================================
+   Karácsonyi vers (jobb alsó sarok)
+   ========================================================= */
+.poem {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 7;
+}
+
+.poem-toggle {
+  display: none;
+}
+
+.poem-card {
+  max-width: 470px;
+  padding: 14px 22px 12px;
+  border: 1px solid rgba(255, 215, 120, 0.55);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(14, 24, 52, 0.88), rgba(42, 18, 42, 0.84));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 22px rgba(255, 211, 77, 0.15);
+  color: #fdf3dc;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+
+.poem-card:hover,
+.poem-card:focus-visible {
+  outline: none;
+  transform: translateY(-3px);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 211, 77, 0.3);
+}
+
+.poem-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  font-style: italic;
+  color: #ffd76a;
+  text-align: center;
+  text-shadow: 0 0 10px rgba(255, 215, 106, 0.35);
+}
+
+.poem-author {
+  margin: 2px 0 10px;
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(253, 243, 220, 0.7);
+  text-align: center;
+}
+
+.poem-author span {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.poem-text {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.line {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.92rem;
+  font-style: italic;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: color 0.3s, text-shadow 0.3s;
+}
+
+/* az éppen felolvasott sor */
+.line.reading {
+  color: #ffd34d;
+  text-shadow: 0 0 10px rgba(255, 211, 77, 0.75);
+}
+
+.poem-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: rgba(253, 243, 220, 0.85);
+}
+
+/* hangoszlopok (csak lejátszás közben látszanak) */
+.eq {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.eq i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: #ffd76a;
+  transform-origin: bottom;
+  animation: eqBar 0.8s ease-in-out infinite;
+}
+
+.eq i:nth-child(2) { animation-delay: -0.3s; }
+.eq i:nth-child(3) { animation-delay: -0.55s; }
+
+.poem-card.playing {
+  border-color: #ffd34d;
+  animation: cardGlow 1.6s ease-in-out infinite;
+}
+
+.poem-card.playing .eq {
+  display: inline-flex;
+}
+
+.poem-card.hoho #poemStatus {
+  display: inline-block;
+  animation: hohoBounce 0.47s ease-in-out infinite;
+}
+
+/* --- kis képernyőn: a naptár és a vers egy-egy gombra csukódik --- */
+@media (max-width: 1199px), (max-height: 619px) {
+  .advent-toggle,
+  .poem-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #e9c46a;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .advent-toggle {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(160deg, #d0142f, #7a0a1b);
+    font-size: 1.5rem;
+    animation: togglePulse 2.4s ease-in-out infinite;
+  }
+
+  .advent-card {
+    --door: 42px;
+    display: none;
+    position: absolute;
+    top: 60px;
+    right: 0;
+  }
+
+  .advent.open .advent-card {
+    display: block;
+    animation: dropIn 0.3s ease-out;
+  }
+
+  .poem {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .poem-toggle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #14244a, #3a1838);
+    font-size: 1.5rem;
+  }
+
+  .poem.playing .poem-toggle {
+    animation: togglePulse 1.2s ease-in-out infinite;
+  }
+
+  .poem-card {
+    display: none;
+    position: absolute;
+    right: 0;
+    bottom: 62px;
+    width: min(92vw, 420px);
+    padding: 12px 14px 10px;
+  }
+
+  .poem.open .poem-card {
+    display: block;
+    animation: riseIn 0.3s ease-out;
+  }
+
+  .poem-text {
+    gap: 14px;
+  }
+
+  .line {
+    font-size: 0.8rem;
+  }
+}
+
+/* fektetett telefonon a naptár széles, alacsony elrendezést kap */
+@media (max-height: 520px) {
+  .advent-card {
+    --door: 34px;
+    --cols: 8;
+  }
+}
+
+/* nagy képernyőn a hold kicsit balrább kerül, hogy ne lógjon a naptár alá */
+@media (min-width: 1200px) and (min-height: 620px) {
+  .moon {
+    right: max(15%, 245px);
+  }
+}
+
+/* =========================================================
+   Mézeskalács ház (bal alsó sarok)
+   ========================================================= */
+.house {
+  position: fixed;
+  left: 1vw;
+  bottom: 2vh;
+  z-index: 3;
+  width: clamp(100px, 21vw, 400px);
+  pointer-events: none;
+}
+
+.house svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* füst a kéményből */
+.smoke {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: smokeRise 4.8s ease-out infinite;
+}
+
+.smoke:nth-child(2) { animation-delay: -1.2s; }
+.smoke:nth-child(3) { animation-delay: -2.4s; }
+.smoke:nth-child(4) { animation-delay: -3.6s; }
+
+/* bent ég a villany: enyhén pislákoló meleg fény */
+.window-light {
+  animation: flicker 3.2s linear infinite;
+}
+
+/* égősor az ereszen */
+.roof-lights circle {
+  animation: bulbBlink 1.4s ease-in-out infinite;
+}
+
+.roof-lights circle:nth-child(even) {
+  animation-delay: -0.7s;
+}
+
+.room-lights circle {
+  animation: bulbBlink 1.1s ease-in-out infinite;
+}
+
+.room-lights circle:nth-child(odd) {
+  animation-delay: -0.55s;
+}
+
+/* forgó nyalókák */
+.candy-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: candySpin 7s linear infinite;
+}
+
+/* a macska farka a padlásablakban */
+.cat-tail {
+  transform-box: view-box;
+  transform-origin: 162.5px 104px;
+  animation: tailWag 2.2s ease-in-out infinite;
+}
+
+/* sziluettek: a szülő odanyújtja, a doboz teteje felpattan, a gyerek ugrál */
+.parent {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: parentSway 3.2s ease-in-out infinite;
+}
+
+.gift-lid {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: lidOpen 3.2s ease-in-out infinite;
+}
+
+.gift-sparkles path {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: giftSparkle 3.2s ease-in-out infinite;
+}
+
+.gift-sparkles path:nth-child(2) { animation-delay: 0.12s; }
+.gift-sparkles path:nth-child(3) { animation-delay: 0.24s; }
+
+.kid {
+  animation: kidJump 0.9s ease-in-out infinite;
+}
+
+/* --- az új elemek animációi --- */
+@keyframes todayGlow {
+  from { box-shadow: 0 0 0 2px #ffd76a, 0 0 6px 1px rgba(255, 215, 106, 0.5); }
+  to   { box-shadow: 0 0 0 2px #fff3b0, 0 0 16px 5px rgba(255, 215, 106, 0.9); }
+}
+
+@keyframes popIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+@keyframes dropIn {
+  from { transform: translateY(-8px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes riseIn {
+  from { transform: translateY(8px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes togglePulse {
+  0%, 100% { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), 0 0 0 0 rgba(255, 215, 106, 0); }
+  50%      { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), 0 0 14px 4px rgba(255, 215, 106, 0.6); }
+}
+
+@keyframes cardGlow {
+  0%, 100% { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 211, 77, 0.25); }
+  50%      { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 34px rgba(255, 211, 77, 0.6); }
+}
+
+@keyframes eqBar {
+  0%, 100% { transform: scaleY(0.3); }
+  50%      { transform: scaleY(1); }
+}
+
+@keyframes hohoBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35%      { transform: translateY(-4px) rotate(-5deg); }
+  70%      { transform: translateY(0) rotate(4deg); }
+}
+
+@keyframes smokeRise {
+  0%   { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  15%  { opacity: 0.75; }
+  100% { transform: translate(20px, -70px) scale(2.4); opacity: 0; }
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  18%      { opacity: 0.86; }
+  21%      { opacity: 0.98; }
+  47%      { opacity: 0.9; }
+  50%      { opacity: 1; }
+  78%      { opacity: 0.93; }
+}
+
+@keyframes candySpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tailWag {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-20deg); }
+}
+
+@keyframes parentSway {
+  0%, 100% { transform: rotate(0deg); }
+  40%, 60% { transform: rotate(-4deg); }
+}
+
+@keyframes lidOpen {
+  0%, 30%   { transform: translate(0, 0) rotate(0deg); }
+  42%, 75%  { transform: translate(-2px, -9px) rotate(-30deg); }
+  88%, 100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes giftSparkle {
+  0%, 38%   { opacity: 0; transform: scale(0.3) translateY(4px); }
+  50%, 70%  { opacity: 1; transform: scale(1) translateY(0); }
+  85%, 100% { opacity: 0; transform: scale(0.6) translateY(-4px); }
+}
+
+@keyframes kidJump {
+  0%, 100% { transform: translateY(0); }
+  35%      { transform: translateY(-6px); }
+  60%      { transform: translateY(0); }
+}
+
 /* ===== Reszponzív nézet ===== */
 @media (max-width: 600px) {
   .panel input {

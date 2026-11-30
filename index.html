@@ -15,6 +15,17 @@
     <button type="button" id="saveBtn">Rögzít</button>
   </div>
 
+  <!-- Adventi naptár (jobb felső sarok) – a 24 ablakot a script.js rakja bele -->
+  <aside id="advent" class="advent">
+    <button type="button" class="advent-toggle" aria-expanded="false" aria-controls="adventCard"
+            title="Adventi naptár" aria-label="Adventi naptár megnyitása">🎁</button>
+    <div id="adventCard" class="advent-card">
+      <h2 class="advent-title">Adventi naptár</h2>
+      <div id="adventGrid" class="advent-grid"></div>
+      <p id="adventMsg" class="advent-msg" aria-live="polite">Kattints egy ablakra! 🎄</p>
+    </div>
+  </aside>
+
   <!-- Háttérelemek és táj -->
   <div class="moon"></div>
 
@@ -59,6 +70,332 @@
       <title>Kattints a fára, és lerázod a havat!</title>
     </svg>
   </div>
+
+  <!-- Mézeskalács ház autóval (bal alsó sarok) – csak dísz, az animációk a style.css-ben vannak -->
+  <div class="house" aria-hidden="true">
+    <svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="h-ginger" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d48d47"/>
+          <stop offset="1" stop-color="#a35e28"/>
+        </linearGradient>
+        <linearGradient id="h-roof" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8f4c22"/>
+          <stop offset="1" stop-color="#673213"/>
+        </linearGradient>
+        <radialGradient id="h-window" cx="0.5" cy="0.6" r="0.75">
+          <stop offset="0" stop-color="#fff4c2"/>
+          <stop offset="0.55" stop-color="#ffcf6b"/>
+          <stop offset="1" stop-color="#ee912c"/>
+        </radialGradient>
+        <radialGradient id="h-glow">
+          <stop offset="0" stop-color="#ffd27f" stop-opacity="0.22"/>
+          <stop offset="1" stop-color="#ffd27f" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="h-spill">
+          <stop offset="0" stop-color="#ffc861" stop-opacity="0.6"/>
+          <stop offset="1" stop-color="#ffc861" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="h-sausage" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#de6a45"/>
+          <stop offset="0.5" stop-color="#a83f25"/>
+          <stop offset="1" stop-color="#6e2414"/>
+        </linearGradient>
+        <linearGradient id="h-sausage-v" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#de6a45"/>
+          <stop offset="0.5" stop-color="#a83f25"/>
+          <stop offset="1" stop-color="#6e2414"/>
+        </linearGradient>
+        <linearGradient id="h-car" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ef4352"/>
+          <stop offset="1" stop-color="#a3141d"/>
+        </linearGradient>
+        <linearGradient id="h-beam" x1="0" x2="1">
+          <stop offset="0" stop-color="#fff3b0" stop-opacity="0.75"/>
+          <stop offset="1" stop-color="#fff3b0" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="h-blur" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="1.6"/>
+        </filter>
+
+        <!-- nyalóka / borsmentacukor: fehér korong 4 ívelt csíkkal (a csík színe a use fill-je) -->
+        <path id="h-swirl" d="M0 0 Q-4.6 -5.5 0 -12 A12 12 0 0 1 8.5 -8.5 Q0.6 -7.2 0 0 Z"/>
+        <g id="h-candy">
+          <circle r="12" fill="#fff"/>
+          <use href="#h-swirl"/>
+          <use href="#h-swirl" transform="rotate(90)"/>
+          <use href="#h-swirl" transform="rotate(180)"/>
+          <use href="#h-swirl" transform="rotate(270)"/>
+          <circle r="12" fill="none" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+          <ellipse cx="-4" cy="-5" rx="3.5" ry="2" fill="#fff" opacity="0.6"/>
+        </g>
+
+        <!-- kolbászkerítés elemei: oszlop (rajta hó) és egy szem kolbász a kötéssel -->
+        <g id="h-post">
+          <rect x="-4.5" y="0" width="9" height="36" rx="4.5" fill="url(#h-sausage-v)"/>
+          <path d="M-1.8 5 V30" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="1.5" cy="15" r="0.7" fill="#ffd9c9"/>
+          <circle cx="-0.6" cy="28" r="0.7" fill="#ffd9c9"/>
+          <path d="M-4.5 10 H4.5 M-4.5 23 H4.5" stroke="#f3e3c3" stroke-width="1.2" stroke-linecap="round"/>
+          <ellipse cx="0" cy="0.5" rx="5.5" ry="2.8" fill="#fff"/>
+        </g>
+        <g id="h-link">
+          <path d="M1.5 -3.6 Q11 1 20.5 -3.6 A3.6 3.6 0 0 1 20.5 3.6 Q11 8.2 1.5 3.6 A3.6 3.6 0 0 1 1.5 -3.6 Z" fill="url(#h-sausage)"/>
+          <path d="M4 -1.3 Q11 2.6 18 -1.3" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.1" stroke-linecap="round"/>
+          <circle cx="7" cy="2.4" r="0.7" fill="#ffd9c9"/>
+          <circle cx="12" cy="3.7" r="0.6" fill="#ffd9c9"/>
+          <circle cx="16" cy="1.9" r="0.7" fill="#ffd9c9"/>
+        </g>
+
+        <clipPath id="h-winclip"><rect x="142" y="130" width="81" height="63" rx="3"/></clipPath>
+        <clipPath id="h-roundclip"><circle cx="155" cy="95" r="10.5"/></clipPath>
+      </defs>
+
+      <!-- meleg fény a ház körül -->
+      <ellipse cx="160" cy="150" rx="170" ry="115" fill="url(#h-glow)"/>
+
+      <!-- füst a kéményből -->
+      <g fill="#e9eef7" filter="url(#h-blur)">
+        <circle class="smoke" cx="208" cy="34" r="6"/>
+        <circle class="smoke" cx="208" cy="34" r="6"/>
+        <circle class="smoke" cx="208" cy="34" r="6"/>
+        <circle class="smoke" cx="208" cy="34" r="6"/>
+      </g>
+
+      <!-- kémény -->
+      <rect x="196" y="46" width="24" height="52" fill="url(#h-ginger)"/>
+      <path d="M196 60 H220 M196 74 H220" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.8"/>
+      <rect x="192" y="40" width="32" height="9" rx="3" fill="#fff"/>
+      <path d="M193 41 Q200 33 208 37 Q216 33 223 41 Z" fill="#fff"/>
+
+      <!-- mézeskalács fal (oromfalas homlokzat) -->
+      <polygon points="66,232 66,128 155,54 244,128 244,232" fill="url(#h-ginger)"/>
+      <!-- cukormáz-pöttyök a sarkokon -->
+      <path d="M71 142 V222 M239 142 V222" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0 10"/>
+
+      <!-- tető, rajta cukormáz és gumicukrok -->
+      <path d="M44 130 L155 36 L266 130 L252 140 L155 56 L58 140 Z" fill="url(#h-roof)"/>
+      <path d="M62 126 L155 47 L248 126" fill="none" stroke="#f3cf98" stroke-width="2" stroke-dasharray="5 4" opacity="0.65"/>
+      <polyline points="44,130 155,36 266,130" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+      <g fill="#fff">
+        <ellipse cx="58" cy="123" rx="3" ry="5"/>
+        <ellipse cx="74" cy="109.5" rx="2.6" ry="3.8"/>
+        <ellipse cx="90" cy="96" rx="3" ry="5.5"/>
+        <ellipse cx="106" cy="82.5" rx="2.6" ry="4"/>
+        <ellipse cx="122" cy="69" rx="3" ry="5"/>
+        <ellipse cx="138" cy="55.5" rx="2.6" ry="3.6"/>
+        <ellipse cx="172" cy="55.5" rx="2.6" ry="3.6"/>
+        <ellipse cx="188" cy="69" rx="3" ry="5"/>
+        <ellipse cx="204" cy="82.5" rx="2.6" ry="4"/>
+        <ellipse cx="220" cy="96" rx="3" ry="5.5"/>
+        <ellipse cx="236" cy="109.5" rx="2.6" ry="3.8"/>
+        <ellipse cx="252" cy="123" rx="3" ry="5"/>
+      </g>
+      <g>
+        <ellipse cx="82" cy="108" rx="4.6" ry="4" fill="#e63946"/>
+        <ellipse cx="114" cy="81" rx="4.6" ry="4" fill="#52b788"/>
+        <ellipse cx="196" cy="81" rx="4.6" ry="4" fill="#ffd166"/>
+        <ellipse cx="228" cy="108" rx="4.6" ry="4" fill="#9b5de5"/>
+        <g fill="#fff" opacity="0.7">
+          <circle cx="80.5" cy="106.5" r="1.1"/>
+          <circle cx="112.5" cy="79.5" r="1.1"/>
+          <circle cx="194.5" cy="79.5" r="1.1"/>
+          <circle cx="226.5" cy="106.5" r="1.1"/>
+        </g>
+      </g>
+
+      <!-- égősor az eresz alatt -->
+      <polyline points="62,134 72,128 88,114 104,100 120,86 136,72.5 155,60 174,72.5 190,86 206,100 222,114 238,128 248,134"
+                fill="none" stroke="#3d2614" stroke-width="0.8"/>
+      <g class="roof-lights">
+        <circle cx="72" cy="132" r="2.6" fill="#ff4d4d"/>
+        <circle cx="88" cy="118" r="2.6" fill="#ffd34d"/>
+        <circle cx="104" cy="104" r="2.6" fill="#5ee37b"/>
+        <circle cx="120" cy="90" r="2.6" fill="#55b9ff"/>
+        <circle cx="136" cy="76.5" r="2.6" fill="#ff7ae0"/>
+        <circle cx="174" cy="76.5" r="2.6" fill="#ff4d4d"/>
+        <circle cx="190" cy="90" r="2.6" fill="#ffd34d"/>
+        <circle cx="206" cy="104" r="2.6" fill="#5ee37b"/>
+        <circle cx="222" cy="118" r="2.6" fill="#55b9ff"/>
+        <circle cx="238" cy="132" r="2.6" fill="#ff7ae0"/>
+      </g>
+
+      <!-- kerek padlásablak, benne egy macska sziluettje -->
+      <circle class="window-light" cx="155" cy="95" r="12" fill="url(#h-window)"/>
+      <g clip-path="url(#h-roundclip)" fill="#3b1d0f">
+        <ellipse cx="157.5" cy="102" rx="5.5" ry="4.5"/>
+        <circle cx="152" cy="96" r="3.4"/>
+        <polygon points="149.3,94.4 149.8,90.4 152,93.2"/>
+        <polygon points="152.3,92.8 154.4,90.4 155.2,94.4"/>
+        <path class="cat-tail" d="M162.5 104 Q167.5 101 165 95.5" fill="none" stroke="#3b1d0f" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <circle cx="155" cy="95" r="12" fill="none" stroke="#fff" stroke-width="3"/>
+
+      <!-- ajtó koszorúval -->
+      <path d="M84 232 V184 A17 17 0 0 1 118 184 V232 Z" fill="#b3202e"/>
+      <path d="M89 229 V188 A12 12 0 0 1 113 188 V229" fill="none" stroke="#e8505b" stroke-width="1.4"/>
+      <path d="M84 232 V184 A17 17 0 0 1 118 184 V232" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="112" cy="209" r="2.2" fill="#ffd166"/>
+      <circle cx="101" cy="190" r="6.5" fill="none" stroke="#2d6a4f" stroke-width="4"/>
+      <g fill="#e63946">
+        <circle cx="97" cy="186.5" r="1.2"/>
+        <circle cx="105.5" cy="187.5" r="1.2"/>
+        <circle cx="104" cy="194.5" r="1.2"/>
+        <path d="M101 195.5 l-3.4 4.2 l3.4 -1.6 l3.4 1.6 z"/>
+      </g>
+
+      <!-- nagy ablak: bent ég a villany, a sziluettek ajándékot bontanak -->
+      <rect class="window-light" x="140" y="128" width="85" height="67" rx="4" fill="url(#h-window)"/>
+      <g clip-path="url(#h-winclip)">
+        <!-- kis karácsonyfa a szobában -->
+        <polygon points="214,146 207,160 210.5,160 205,174 209,174 203,191 225,191 219,174 223,174 217.5,160 221,160" fill="#2c3a1c"/>
+        <circle cx="214" cy="145" r="1.8" fill="#ffe066"/>
+        <g class="room-lights" fill="#ffe066">
+          <circle cx="212" cy="156" r="0.9"/>
+          <circle cx="216" cy="166" r="0.9"/>
+          <circle cx="210" cy="171" r="0.9"/>
+          <circle cx="218" cy="180" r="0.9"/>
+          <circle cx="208" cy="186" r="0.9"/>
+          <circle cx="214" cy="187" r="0.9"/>
+        </g>
+
+        <!-- szülő, aki átnyújtja az ajándékot -->
+        <g class="parent" fill="#3b1d0f">
+          <circle cx="155" cy="147" r="5.5"/>
+          <path d="M148 155 Q155 152 162 155 L165 193 L145 193 Z"/>
+          <path d="M161 159 Q167 165 171 171" fill="none" stroke="#3b1d0f" stroke-width="3.4" stroke-linecap="round"/>
+        </g>
+
+        <!-- ajándékdoboz, aminek felpattan a teteje -->
+        <g fill="#3b1d0f">
+          <rect x="167" y="180" width="14" height="13" rx="1"/>
+          <g class="gift-lid">
+            <rect x="165.5" y="176" width="17" height="4.5" rx="1"/>
+            <ellipse cx="171.5" cy="174.5" rx="3" ry="2"/>
+            <ellipse cx="176.5" cy="174.5" rx="3" ry="2"/>
+          </g>
+        </g>
+        <g class="gift-sparkles" fill="#fff8c9">
+          <path d="M174 163 l1 2.6 l2.6 1 l-2.6 1 l-1 2.6 l-1 -2.6 l-2.6 -1 l2.6 -1 z"/>
+          <path d="M167 167 l0.7 1.8 l1.8 0.7 l-1.8 0.7 l-0.7 1.8 l-0.7 -1.8 l-1.8 -0.7 l1.8 -0.7 z"/>
+          <path d="M181 166 l0.7 1.8 l1.8 0.7 l-1.8 0.7 l-0.7 1.8 l-0.7 -1.8 l-1.8 -0.7 l1.8 -0.7 z"/>
+        </g>
+
+        <!-- örömében ugráló gyerek -->
+        <g class="kid" fill="#3b1d0f" stroke="#3b1d0f" stroke-linecap="round">
+          <circle cx="194" cy="163" r="4.2" stroke="none"/>
+          <path d="M189.5 169 Q194 167 198.5 169 L199.5 185 L188.5 185 Z" stroke="none"/>
+          <path d="M190 185 V193 M198 185 V193" fill="none" stroke-width="3"/>
+          <path d="M190 171 L185 162 M198 171 L203 162" fill="none" stroke-width="2.6"/>
+        </g>
+
+        <!-- függöny-fodor az ablak tetején -->
+        <path d="M142 130 H223 V135 q-4.5 4 -9 0 t-9 0 t-9 0 t-9 0 t-9 0 t-9 0 t-9 0 t-9 0 t-9 0 Z" fill="#c1121f"/>
+      </g>
+      <rect x="140" y="128" width="85" height="67" rx="4" fill="none" stroke="#fff" stroke-width="3.5"/>
+      <rect x="136" y="194" width="93" height="6" rx="3" fill="#fff"/>
+      <g fill="#fff">
+        <ellipse cx="146" cy="201" rx="2" ry="3"/>
+        <ellipse cx="170" cy="201.5" rx="2.2" ry="3.4"/>
+        <ellipse cx="203" cy="201" rx="2" ry="2.8"/>
+        <ellipse cx="221" cy="201.5" rx="2.2" ry="3.2"/>
+      </g>
+
+      <!-- nyalókák a ház sarkain és a tető csúcsán -->
+      <rect x="56.8" y="178" width="2.4" height="54" rx="1.2" fill="#fdf6ec"/>
+      <g transform="translate(58 168)"><use class="candy-spin" href="#h-candy" fill="#e63946"/></g>
+      <rect x="248.8" y="182" width="2.4" height="50" rx="1.2" fill="#fdf6ec"/>
+      <g transform="translate(250 172)"><use class="candy-spin" href="#h-candy" fill="#2a9d8f"/></g>
+      <rect x="153.9" y="24" width="2.2" height="16" rx="1.1" fill="#fdf6ec"/>
+      <g transform="translate(155 18) scale(0.65)"><use class="candy-spin" href="#h-candy" fill="#f4a261"/></g>
+
+      <!-- autó: piros, cukormázzal, borsmentacukor kerekekkel -->
+      <ellipse cx="310" cy="234" rx="50" ry="4" fill="rgba(60,80,120,0.25)"/>
+      <g transform="translate(0 -6)">
+        <path d="M356 206 L384 198 L384 224 L356 214 Z" fill="url(#h-beam)"/>
+        <path d="M268 226 Q264 226 264 220 L265 209 Q266 204 272 203 L284 202 L292 186 Q294 182 299 182 L326 182 Q331 182 334 186 L343 201 L350 203 Q356 205 356 211 L356 220 Q356 226 350 226 Z" fill="url(#h-car)"/>
+        <path d="M290 201 L297 187 L310 187 L310 201 Z" fill="#a9d6f5"/>
+        <path d="M314 187 L327 187 Q329 187 330 189 L337 201 L314 201 Z" fill="#a9d6f5"/>
+        <path d="M299 189 L303 189 L296 199 L293 199 Z M318 189 L321 189 L315 198 L314 196 Z" fill="#fff" opacity="0.55"/>
+        <path d="M268 212 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3"
+              fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M312 203 V224" stroke="rgba(0,0,0,0.25)" stroke-width="1"/>
+        <rect x="302" y="206" width="6" height="2" rx="1" fill="#fff" opacity="0.85"/>
+        <ellipse cx="354" cy="210" rx="2.5" ry="3.2" fill="#fff6c2"/>
+        <rect x="263.5" y="207" width="3" height="6" rx="1" fill="#ff4d4d"/>
+        <rect x="262" y="220" width="8" height="4" rx="2" fill="#e5e5e5"/>
+        <rect x="349" y="220" width="9" height="4" rx="2" fill="#e5e5e5"/>
+        <path d="M293 183 Q294 176 304 177 Q314 174 324 177 Q333 178 332 184 Q312 181 293 183 Z" fill="#fff"/>
+        <path d="M343 202 Q347 197 352 200 Q356 202 355 205 Q349 202 343 202 Z" fill="#fff"/>
+        <g transform="translate(284 227) scale(0.78)"><use href="#h-candy" fill="#e63946"/></g>
+        <g transform="translate(337 227) scale(0.78)"><use href="#h-candy" fill="#e63946"/></g>
+      </g>
+
+      <!-- kolbászból van a kerítés! (előbb a kolbászláncok, rájuk az oszlopok) -->
+      <g>
+        <use href="#h-link" x="48" y="208"/>
+        <use href="#h-link" x="128" y="208"/>
+        <use href="#h-link" x="154" y="208"/>
+        <use href="#h-link" x="180" y="208"/>
+        <use href="#h-link" x="206" y="208"/>
+        <use href="#h-link" x="232" y="208"/>
+        <use href="#h-link" x="48" y="221"/>
+        <use href="#h-link" x="128" y="221"/>
+        <use href="#h-link" x="154" y="221"/>
+        <use href="#h-link" x="180" y="221"/>
+        <use href="#h-link" x="206" y="221"/>
+        <use href="#h-link" x="232" y="221"/>
+      </g>
+      <use href="#h-post" x="46" y="198"/>
+      <use href="#h-post" x="72" y="198"/>
+      <use href="#h-post" x="126" y="198"/>
+      <use href="#h-post" x="152" y="198"/>
+      <use href="#h-post" x="178" y="198"/>
+      <use href="#h-post" x="204" y="198"/>
+      <use href="#h-post" x="230" y="198"/>
+      <use href="#h-post" x="256" y="198"/>
+
+      <!-- hó a talajon, a fények tükröződése a havon -->
+      <path d="M-20 229 Q20 222 60 228 T140 227 T220 229 T300 227 T380 229 V262 H-20 Z" fill="#fff"/>
+      <ellipse cx="160" cy="231" rx="105" ry="3.5" fill="rgba(120,150,200,0.2)"/>
+      <ellipse class="window-light" cx="182" cy="240" rx="48" ry="8" fill="url(#h-spill)"/>
+      <ellipse class="window-light" cx="101" cy="238" rx="22" ry="6" fill="url(#h-spill)"/>
+    </svg>
+  </div>
+
+  <!-- Karácsonyi vers (jobb alsó sarok) – kattintásra hó-hó-hó, majd felolvassa -->
+  <aside id="poem" class="poem">
+    <button type="button" class="poem-toggle" aria-expanded="false" aria-controls="poemCard"
+            title="Karácsonyi vers" aria-label="Karácsonyi vers megnyitása">📜</button>
+    <figure id="poemCard" class="poem-card" role="button" tabindex="0"
+            data-intro="Ady Endre: Karácsony."
+            aria-label="Karácsonyi vers – kattints, és felolvasom">
+      <h2 class="poem-title">Karácsony</h2>
+      <p class="poem-author">Ady Endre <span>(részlet)</span></p>
+      <div class="poem-text">
+        <p class="stanza">
+          <span class="line">Harang csendül,</span>
+          <span class="line">Ének zendül,</span>
+          <span class="line">Messze zsong a hálaének,</span>
+          <span class="line">Az én kedves kis falumban</span>
+          <span class="line">Karácsonykor</span>
+          <span class="line">Magába száll minden lélek.</span>
+        </p>
+        <p class="stanza">
+          <span class="line">Minden ember</span>
+          <span class="line">Szeretettel</span>
+          <span class="line">Borul földre imádkozni,</span>
+          <span class="line">Az én kedves kis falumba</span>
+          <span class="line">A Messiás</span>
+          <span class="line">Boldogságot szokott hozni.</span>
+        </p>
+      </div>
+      <figcaption class="poem-hint">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="poemStatus">Kattints rám, és felolvasom! 🔊</span>
+      </figcaption>
+    </figure>
+  </aside>
 
 </body>
 </html>

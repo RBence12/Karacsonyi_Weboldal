@@ -227,6 +227,31 @@ function starBurst(x, y) {
   }
 }
 
+// Hol érjen földet a csillag: jobbra lent, de ne a nagy fa vagy a vers-kártya mögött.
+function pickLandingX(w) {
+  let from = w * 0.8;
+  let to   = w * 0.92;
+  const tree = document.getElementById('xmasTree');
+  const card = document.getElementById('poemCard');
+
+  if (tree) {
+    const treeRight   = tree.getBoundingClientRect().right;
+    const cardVisible = card && card.getClientRects().length > 0;
+    const cardLeft    = cardVisible ? card.getBoundingClientRect().left : w;
+
+    if (cardLeft - treeRight > 120) {
+      // széles képernyő: a fa és a kártya közötti szabad havon
+      from = treeRight + 40;
+      to   = cardLeft - 40;
+    } else {
+      // keskeny képernyő: a fától jobbra
+      from = Math.max(from, treeRight + 15);
+      to   = Math.max(to, from + 10);
+    }
+  }
+  return random(from, Math.min(to, w - 10));
+}
+
 function launchShootingStar() {
   const w = window.innerWidth;
 
@@ -235,7 +260,7 @@ function launchShootingStar() {
   const y0 = -20;
 
   // érkezés: jobb alul, a havas domb felszínén
-  const x1 = w * random(0.8, 0.92);
+  const x1 = pickLandingX(w);
   const y1 = groundSurfaceY(x1);
 
   // a csóva dőlésszöge és a repülési idő a megtett úthoz igazítva
@@ -756,3 +781,522 @@ treeBody.addEventListener('animationend', (e) => {
     treeBody.classList.remove('shake');
   }
 });
+
+
+/* =========================================================
+   Közös segéd: kis képernyőn a naptár és a vers egy gombra csukódik.
+   A gomb ki-be nyitja, a dobozon kívülre kattintva bezárul.
+   ========================================================= */
+function setupCollapsible(box, toggle) {
+  toggle.addEventListener('click', () => {
+    const open = box.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (box.classList.contains('open') && !box.contains(e.target)) {
+      box.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
+
+
+/* =========================================================
+   7. Adventi naptár
+      – 24 ablak, kattintásra ki/be nyílik
+      – minden ablakban más meglepetés, az üzenet a naptár alján jelenik meg
+      – a kinyitott ablakokat megjegyzi (localStorage, m_advent kulcs)
+   ========================================================= */
+const ADVENT = [
+  { icon: '🍫', text: 'Egy doboz Milka!' },
+  { icon: '📐', text: 'Egy ötös matekból!' },
+  { icon: '⛸️', text: 'Korcsolyázás a barátokkal a jégpályán.' },
+  { icon: '🎮', text: 'Egy egész délután játék – lecke nélkül!' },
+  { icon: '🧦', text: 'Meleg zokni és forró kakaó.' },
+  { icon: '🎅', text: 'Megjött a Mikulás – tele a csizmád!' },
+  { icon: '😌', text: 'Ma senkit sem feleltetnek!' },
+  { icon: '🍪', text: 'Frissen sült mézeskalács a konyhából.' },
+  { icon: '📚', text: 'Egy jó könyv és egy csésze tea.' },
+  { icon: '❄️', text: 'Hógolyócsata az udvaron.' },
+  { icon: '🎬', text: 'Közös filmezés a családdal.' },
+  { icon: '🍊', text: 'Mandarinillat az egész lakásban.' },
+  { icon: '💻', text: 'A kódod elsőre, hiba nélkül lefut!' },
+  { icon: '🎵', text: 'A kedvenc karácsonyi dalod szól a rádióban.' },
+  { icon: '🏆', text: 'Dicséret az osztályfőnöktől.' },
+  { icon: '🛷', text: 'Szánkózás a domboldalon.' },
+  { icon: '🎓', text: 'Sikeresen felvételizel az iskolába, és felvesznek a Boronkay-ba!' },
+  { icon: '☕', text: 'Forró csoki tejszínhabbal.' },
+  { icon: '🎁', text: 'Titkos ajándék egy osztálytársadtól.' },
+  { icon: '⭐', text: 'Teljesül egy kívánságod!' },
+  { icon: '🕯️', text: 'Egy nyugodt este telefon nélkül, a családdal.' },
+  { icon: '🎄', text: 'Közös fadíszítés.' },
+  { icon: '🍲', text: 'Halászlé és bejgli a karácsonyi asztalon.' },
+  { icon: '❤️', text: 'Boldog karácsonyt! Itt a Szenteste – együtt a család.' },
+];
+
+// az ablakok "összekevert" sorrendje, mint egy igazi adventi naptáron
+const DOOR_ORDER = [13, 2, 20, 8, 17, 5, 22, 11, 1, 15, 24, 7, 9, 19, 4, 23, 12, 16, 3, 21, 6, 18, 10, 14];
+const ADVENT_KEY  = 'm_advent';
+const ADVENT_HINT = 'Kattints egy ablakra! 🎄';
+
+const adventBox  = document.getElementById('advent');
+const adventGrid = document.getElementById('adventGrid');
+const adventMsg  = document.getElementById('adventMsg');
+let adventShown  = null;   // melyik nap üzenete látszik éppen
+
+function loadOpenDays() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(ADVENT_KEY)) || []);
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function saveOpenDays() {
+  try {
+    localStorage.setItem(ADVENT_KEY, JSON.stringify([...openDays]));
+  } catch (e) {
+    // letiltott tárhely esetén csak nem mentünk
+  }
+}
+
+const openDays = loadOpenDays();
+
+function showAdventMessage(day) {
+  adventShown = day;
+
+  if (day === null) {
+    adventMsg.textContent = ADVENT_HINT;
+  } else {
+    const { icon, text } = ADVENT[day - 1];
+    const title = document.createElement('strong');
+    title.textContent = `December ${day}.`;
+    adventMsg.replaceChildren(title, `${icon} ${text}`);
+  }
+
+  // kis "felugró" animáció újraindítása
+  adventMsg.classList.remove('pop');
+  void adventMsg.offsetWidth;
+  adventMsg.classList.add('pop');
+}
+
+// decemberben a mai nap ablaka világít
+const todayDate = new Date();
+const todayDay = todayDate.getMonth() === 11 && todayDate.getDate() <= 24 ? todayDate.getDate() : null;
+
+DOOR_ORDER.forEach((day) => {
+  const door = document.createElement('button');
+  door.type = 'button';
+  door.className = 'door';
+  door.dataset.day = day;
+  door.setAttribute('aria-label', `${day}. ablak`);
+  door.innerHTML = `
+    <span class="door-inside">${ADVENT[day - 1].icon}</span>
+    <span class="door-leaf">
+      <span class="leaf-front">${day}</span>
+      <span class="leaf-back"></span>
+    </span>`;
+
+  if (day === todayDay) {
+    door.classList.add('today');
+    door.setAttribute('aria-label', `${day}. ablak (ma)`);
+  }
+  const isOpen = openDays.has(day);
+  door.classList.toggle('open', isOpen);
+  door.setAttribute('aria-pressed', String(isOpen));
+
+  adventGrid.appendChild(door);
+});
+
+adventGrid.addEventListener('click', (e) => {
+  const door = e.target.closest('.door');
+  if (!door) {
+    return;
+  }
+  const day = Number(door.dataset.day);
+  const isOpen = door.classList.toggle('open');
+  door.setAttribute('aria-pressed', String(isOpen));
+
+  if (isOpen) {
+    openDays.add(day);
+    showAdventMessage(day);
+  } else {
+    openDays.delete(day);
+    if (adventShown === day) {
+      showAdventMessage(null);
+    }
+  }
+  saveOpenDays();
+});
+
+setupCollapsible(adventBox, adventBox.querySelector('.advent-toggle'));
+
+
+/* =========================================================
+   8. Karácsonyi vers: kattintásra "HO-HO-HO" (csengőszóval), majd felolvasás
+      – a hangot a böngésző állítja elő (Web Audio API), nincs külön hangfájl
+      – a felolvasás a böngésző beszédszintetizátorával megy (magyar hanggal, ha van)
+      – az éppen felolvasott sor kiemelődik
+   ========================================================= */
+const poemBox    = document.getElementById('poem');
+const poemCard   = document.getElementById('poemCard');
+const poemStatus = document.getElementById('poemStatus');
+const POEM_HINT  = poemStatus.textContent;
+const synth      = 'speechSynthesis' in window ? window.speechSynthesis : null;
+
+let poemState   = 'idle';  // 'idle' | 'hoho' | 'reading'
+let poemSession = 0;       // minden indításnak saját sorszáma van
+let hohoTimer   = null;
+let watchdog    = null;
+let huVoice     = null;
+let utterances  = [];      // hivatkozás kell rájuk, különben a Chrome idő előtt eldobhatja őket
+
+// --- hang: HO-HO-HO formáns-szintézissel + szánkócsengők ---
+let audioCtx   = null;
+let hohoOutput = null;
+
+function getAudioCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) {
+    return null;
+  }
+  if (!audioCtx) {
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+// fehér zaj (a "h" hanghoz és a csengők csörgéséhez)
+function makeNoise(ctx, seconds) {
+  const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  return buffer;
+}
+
+// visszhang: lecsengő zajból készült "teremhatás"
+function makeReverb(ctx, seconds) {
+  const length = Math.floor(ctx.sampleRate * seconds);
+  const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = buffer.getChannelData(ch);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3);
+    }
+  }
+  const reverb = ctx.createConvolver();
+  reverb.buffer = buffer;
+  return reverb;
+}
+
+// Egy "HO" szótag: zöngés hang (fűrészfog-rezgés) az "o" magánhangzó formánsain
+// átszűrve, előtte egy rövid, levegős "h" zajjal. A hangmagasság közben lecsúszik.
+function hoSyllable(ctx, out, noise, t, dur, f0Start, f0End) {
+  const osc = ctx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(f0Start, t);
+  osc.frequency.exponentialRampToValueAtTime(f0End, t + dur);
+
+  const vibrato = ctx.createOscillator();
+  const vibratoDepth = ctx.createGain();
+  vibrato.frequency.value = 5.5;
+  vibratoDepth.gain.value = 2.5;
+  vibrato.connect(vibratoDepth).connect(osc.frequency);
+
+  // a zöngés rész hangerő-burkolója
+  const voice = ctx.createGain();
+  voice.gain.setValueAtTime(0, t);
+  voice.gain.linearRampToValueAtTime(1, t + 0.04);
+  voice.gain.setValueAtTime(1, t + dur * 0.5);
+  voice.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(voice);
+
+  // formánsok: [kezdő frekvencia, záró frekvencia, jóság (Q), hangerő] – "o" → "u" felé
+  const formants = [
+    [560, 400, 6, 1.0],
+    [900, 780, 8, 0.6],
+    [2500, 2400, 12, 0.15],
+  ];
+  formants.forEach(([fStart, fEnd, q, level]) => {
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = q;
+    band.frequency.setValueAtTime(fStart, t);
+    band.frequency.linearRampToValueAtTime(fEnd, t + dur);
+    const gain = ctx.createGain();
+    gain.gain.value = level;
+    voice.connect(band).connect(gain).connect(out);
+  });
+
+  // mély, "mellkasi" alaphang – ettől lesz igazi Mikulás-basszus
+  const chest = ctx.createBiquadFilter();
+  chest.type = 'lowpass';
+  chest.frequency.value = 300;
+  const chestGain = ctx.createGain();
+  chestGain.gain.value = 0.45;
+  voice.connect(chest).connect(chestGain).connect(out);
+
+  // "h": rövid zajfújás közvetlenül a magánhangzó előtt
+  const breath = ctx.createBufferSource();
+  breath.buffer = noise;
+  const breathBand = ctx.createBiquadFilter();
+  breathBand.type = 'bandpass';
+  breathBand.frequency.value = 900;
+  breathBand.Q.value = 1.2;
+  const breathGain = ctx.createGain();
+  breathGain.gain.setValueAtTime(0, t - 0.07);
+  breathGain.gain.linearRampToValueAtTime(0.45, t - 0.01);
+  breathGain.gain.linearRampToValueAtTime(0, t + 0.06);
+  breath.connect(breathBand).connect(breathGain).connect(out);
+
+  osc.start(t);
+  osc.stop(t + dur + 0.05);
+  vibrato.start(t);
+  vibrato.stop(t + dur + 0.05);
+  breath.start(t - 0.07);
+  breath.stop(t + 0.08);
+}
+
+// egy rázás a szánkócsengőkkel: néhány fémes, gyorsan lecsengő hang + csörgés
+function sleighShake(ctx, out, noise, t, strength) {
+  for (let b = 0; b < 3; b++) {
+    const start = t + random(0, 0.015);
+    const base = random(2600, 4200);
+    [1, 1.48, 2.1].forEach((ratio, i) => {
+      const osc = ctx.createOscillator();
+      osc.frequency.value = base * ratio;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(strength * [0.07, 0.045, 0.03][i], start + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22 - i * 0.05);
+      osc.connect(gain).connect(out);
+      osc.start(start);
+      osc.stop(start + 0.25);
+    });
+  }
+
+  const rattle = ctx.createBufferSource();
+  rattle.buffer = noise;
+  const high = ctx.createBiquadFilter();
+  high.type = 'highpass';
+  high.frequency.value = 5000;
+  const rattleGain = ctx.createGain();
+  rattleGain.gain.setValueAtTime(strength * 0.25, t);
+  rattleGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+  rattle.connect(high).connect(rattleGain).connect(out);
+  rattle.start(t);
+  rattle.stop(t + 0.08);
+}
+
+// A teljes "HO-HO-HO" összeállítása. Visszaadja a kimenetet és a hosszát (mp).
+function buildHoHoHo(ctx, destination, t0) {
+  const noise = makeNoise(ctx, 0.5);
+
+  const master = ctx.createGain();
+  master.gain.value = 0.9;
+  const limiter = ctx.createDynamicsCompressor();
+  master.connect(limiter).connect(destination);
+
+  const reverb = makeReverb(ctx, 1.4);
+  const wet = ctx.createGain();
+  wet.gain.value = 0.25;
+  reverb.connect(wet).connect(master);
+
+  const voiceBus = ctx.createGain();
+  voiceBus.connect(master);
+  voiceBus.connect(reverb);
+
+  const bellBus = ctx.createGain();
+  bellBus.gain.value = 0.6;
+  bellBus.connect(master);
+  bellBus.connect(reverb);
+
+  // a három "HO": egyre mélyebb, az utolsó elnyújtott
+  hoSyllable(ctx, voiceBus, noise, t0 + 0.30, 0.30, 150, 118);
+  hoSyllable(ctx, voiceBus, noise, t0 + 0.76, 0.30, 142, 110);
+  hoSyllable(ctx, voiceBus, noise, t0 + 1.22, 0.62, 136, 86);
+
+  // csilingelés végig a nevetés alatt
+  for (let i = 0; i < 14; i++) {
+    sleighShake(ctx, bellBus, noise, t0 + i * 0.14, i % 2 === 0 ? 1 : 0.55);
+  }
+
+  return { output: master, duration: 2.1 };
+}
+
+function playHoHoHo() {
+  const ctx = getAudioCtx();
+  if (!ctx) {
+    return 0;  // nincs Web Audio: rögtön jöhet a felolvasás
+  }
+  const { output, duration } = buildHoHoHo(ctx, ctx.destination, ctx.currentTime + 0.05);
+  hohoOutput = output;
+  return duration;
+}
+
+function stopHoHoHo() {
+  if (!hohoOutput || !audioCtx) {
+    return;
+  }
+  const output = hohoOutput;
+  const now = audioCtx.currentTime;
+  output.gain.cancelScheduledValues(now);
+  output.gain.setValueAtTime(output.gain.value, now);
+  output.gain.linearRampToValueAtTime(0, now + 0.1);
+  setTimeout(() => output.disconnect(), 200);
+  hohoOutput = null;
+}
+
+// --- felolvasás ---
+function pickHungarianVoice() {
+  if (!synth) {
+    return;
+  }
+  const voices = synth.getVoices().filter((v) => /^hu([-_]|$)/i.test(v.lang));
+  huVoice = voices.find((v) => /natural|online|google/i.test(v.name)) || voices[0] || null;
+}
+
+if (synth) {
+  pickHungarianVoice();
+  synth.onvoiceschanged = pickHungarianVoice;  // a hanglista később töltődik be
+}
+
+function highlightLine(line) {
+  poemCard.querySelectorAll('.line.reading').forEach((l) => l.classList.remove('reading'));
+  if (line) {
+    line.classList.add('reading');
+  }
+}
+
+function setPoemUI() {
+  const playing = poemState !== 'idle';
+  poemCard.classList.toggle('playing', playing);
+  poemCard.classList.toggle('hoho', poemState === 'hoho');
+  poemBox.classList.toggle('playing', playing);
+
+  if (poemState === 'hoho') {
+    poemStatus.textContent = '🎅 Hó-hó-hó!';
+  } else if (poemState === 'reading') {
+    poemStatus.textContent = huVoice
+      ? 'Felolvasás… (kattints a leállításhoz)'
+      : 'Felolvasás… (nincs magyar hang telepítve)';
+  } else {
+    poemStatus.textContent = POEM_HINT;
+  }
+}
+
+function stopPoem(message) {
+  poemSession++;  // a régi indítás eseményei innentől nem számítanak
+  poemState = 'idle';
+  clearTimeout(hohoTimer);
+  clearTimeout(watchdog);
+  stopHoHoHo();
+  if (synth) {
+    synth.cancel();
+  }
+  highlightLine(null);
+  setPoemUI();
+
+  if (message) {
+    poemStatus.textContent = message;
+    setTimeout(() => {
+      if (poemState === 'idle') {
+        poemStatus.textContent = POEM_HINT;
+      }
+    }, 5000);
+  }
+}
+
+function speakPoem(session) {
+  if (!huVoice) {
+    pickHungarianVoice();
+  }
+
+  // először a cím és a szerző, utána soronként a vers
+  const parts = [{ text: poemCard.dataset.intro || '', el: null }];
+  poemCard.querySelectorAll('.line').forEach((el) => parts.push({ text: el.textContent.trim(), el }));
+  const toRead = parts.filter((part) => part.text);
+
+  utterances = toRead.map((part, i) => {
+    const u = new SpeechSynthesisUtterance(part.text);
+    u.lang = 'hu-HU';
+    if (huVoice) {
+      u.voice = huVoice;
+    }
+    u.rate = 0.9;
+    u.onstart = () => {
+      if (session === poemSession) {
+        clearTimeout(watchdog);
+        highlightLine(part.el);
+      }
+    };
+    if (i === toRead.length - 1) {
+      u.onend = () => {
+        if (session === poemSession) {
+          stopPoem();
+        }
+      };
+      u.onerror = u.onend;  // hiba esetén se ragadjon be a "Felolvasás…" állapot
+    }
+    return u;
+  });
+
+  utterances.forEach((u) => synth.speak(u));
+
+  // ha 4 mp alatt sem szólal meg, a böngésző nem tud felolvasni
+  watchdog = setTimeout(() => {
+    if (session === poemSession) {
+      stopPoem('A böngésződ nem tudta felolvasni a verset. 😢');
+    }
+  }, 4000);
+}
+
+function startPoem() {
+  const session = ++poemSession;
+  poemState = 'hoho';
+  setPoemUI();
+
+  // Safari / iOS: a felolvasást még a kattintáson belül "fel kell oldani"
+  if (synth) {
+    synth.speak(new SpeechSynthesisUtterance(''));
+  }
+
+  const wait = playHoHoHo();
+  hohoTimer = setTimeout(() => {
+    if (session !== poemSession) {
+      return;
+    }
+    if (!synth) {
+      stopPoem('A böngésződ sajnos nem tud felolvasni. 😢');
+      return;
+    }
+    poemState = 'reading';
+    setPoemUI();
+    speakPoem(session);
+  }, (wait + 0.15) * 1000);
+}
+
+// kattintás (vagy Enter/szóköz) a kártyán: indítás, illetve leállítás
+function togglePoem() {
+  if (poemState === 'idle') {
+    startPoem();
+  } else {
+    stopPoem();
+  }
+}
+
+poemCard.addEventListener('click', togglePoem);
+poemCard.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    togglePoem();
+  }
+});
+
+setupCollapsible(poemBox, poemBox.querySelector('.poem-toggle'));
